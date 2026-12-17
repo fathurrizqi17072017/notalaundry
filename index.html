@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotaLaundry by Fathur Rizqi — Nota &amp; Status Cucian</title>
+<style>
+  :root{
+    --bg:#eef2f7; --card:#ffffff; --ink:#0f172a; --mut:#5b6472; --line:#e2e8f0;
+    --acc:#0e7490; --acc2:#0b5d70; --soft:#ecfeff; --warn:#b91c1c;
+    --amber:#b45309; --amberbg:#fef3c7; --green:#047857; --greenbg:#d1fae5; --gray:#475569; --graybg:#e2e8f0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  }
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px;
+    background:#0c1a2b; color:#fff; position:sticky; top:0; z-index:50; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:9px; font-weight:700; letter-spacing:-.3px; font-size:15px}
+  .by{font-size:12px; font-weight:500; color:#cbd5e1; border-left:1px solid #334155; padding-left:9px; letter-spacing:0}
+  @media(max-width:420px){ .by{display:none} }
+  .dot{width:9px;height:9px;border-radius:50%;background:#22d3ee; box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+  .tabs{display:flex; gap:4px; background:rgba(255,255,255,.08); padding:3px; border-radius:9px; flex-wrap:wrap}
+  .tab{border:0; background:transparent; color:#cbd5e1; font:inherit; font-size:13px; padding:6px 13px; border-radius:7px; cursor:pointer; font-weight:500}
+  .tab.active{background:#fff; color:#0c1a2b; font-weight:600}
+  .wrap{max-width:1120px; margin:0 auto; padding:18px}
+  .grid{display:grid; grid-template-columns:1fr 372px; gap:16px; align-items:start}
+  @media(max-width:920px){ .grid{grid-template-columns:1fr} }
+  .panel{background:var(--card); border-radius:14px; padding:16px; box-shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.04)}
+  h2{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); margin:18px 0 8px; font-weight:700}
+  h2:first-child{margin-top:0}
+  label{display:block; font-size:12px; color:var(--mut); margin-bottom:4px; font-weight:500}
+  input,select,textarea{
+    width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit;
+    font-size:13.5px; color:var(--ink); background:#fff; outline:none; transition:border-color .12s, box-shadow .12s;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--acc); box-shadow:0 0 0 3px rgba(14,116,144,.12)}
+  input::placeholder{color:#b6bcc7}
+  input[readonly]{background:#f8fafc; color:#5b6472}
+  textarea{resize:vertical; min-height:52px}
+  .f2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .f3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+  .rows{display:flex; flex-direction:column; gap:7px}
+  .row{display:grid; grid-template-columns:1fr 62px 100px 96px 28px; gap:7px; align-items:center}
+  .row .unit{font-size:11px; color:var(--mut); text-align:center}
+  .row .sub{font-size:12.5px; color:var(--mut); text-align:right; font-variant-numeric:tabular-nums}
+  .del{border:0; background:#fef2f2; color:var(--warn); width:26px; height:26px; border-radius:7px; cursor:pointer;
+    font-size:15px; line-height:1; display:grid; place-items:center; flex:none}
+  .del:hover{background:#fee2e2}
+  .link{border:0; background:transparent; color:var(--acc); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; padding:6px 0; text-align:left}
+  .link:hover{text-decoration:underline}
+  .chk{display:flex; align-items:center; gap:8px; background:var(--soft); border:1px solid #cffafe; border-radius:9px; padding:9px 11px; margin-top:10px}
+  .chk input{width:16px; height:16px; accent-color:var(--acc); margin:0; flex:none}
+  .chk label{margin:0; font-size:12.5px; color:#155e75; font-weight:600; cursor:pointer}
+  .chk .pct{margin-left:auto; width:64px; text-align:center}
+  .totals{margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; display:grid; gap:7px}
+  .tline{display:flex; justify-content:space-between; align-items:center; font-size:13.5px}
+  .tline.big{font-size:17px; font-weight:800; letter-spacing:-.3px; padding-top:7px; border-top:1px solid var(--line)}
+  .tline span:last-child{font-variant-numeric:tabular-nums}
+  .actions{display:flex; gap:9px; margin-top:16px; flex-wrap:wrap}
+  button.primary{flex:1; background:var(--acc); color:#fff; border:0; padding:11px 18px; border-radius:9px;
+    font:inherit; font-weight:700; font-size:14px; cursor:pointer; min-width:150px}
+  button.primary:hover{background:var(--acc2)}
+  button.ghost{background:#fff; color:var(--ink); border:1px solid var(--line); padding:10px 15px; border-radius:9px;
+    font:inherit; font-weight:600; font-size:13.5px; cursor:pointer}
+  button.ghost:hover{background:#f8fafc}
+  /* ---- NOTA ---- */
+  .nota{background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 16px; font-size:12px; max-width:334px; margin:0 auto}
+  .nota .toko{text-align:center; padding-bottom:10px; border-bottom:1px dashed #cbd5e1}
+  .nota .toko b{display:block; font-size:15px; letter-spacing:-.2px}
+  .nota .toko small{color:var(--mut); display:block; font-size:10.5px; line-height:1.5; margin-top:2px}
+  .nota .meta{display:flex; justify-content:space-between; font-size:10.5px; color:var(--mut); padding:8px 0; border-bottom:1px dashed #cbd5e1}
+  .nota .pel{padding:8px 0; border-bottom:1px dashed #cbd5e1; font-size:11.5px}
+  .nota .pel b{font-size:12.5px}
+  .nota .pel small{display:block; color:var(--mut); font-size:10.5px}
+  .nota table{width:100%; border-collapse:collapse; margin:9px 0}
+  .nota th{font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); text-align:left; padding-bottom:5px; font-weight:700}
+  .nota th:nth-child(2), .nota th:nth-child(3){text-align:right}
+  .nota td{padding:3.5px 0; vertical-align:top; font-size:11.5px}
+  .nota td:nth-child(2), .nota td:nth-child(3){text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .nota .nm{font-weight:600}
+  .nota .q{color:var(--mut); font-size:10.5px}
+  .nota .sum{border-top:1px dashed #cbd5e1; padding-top:8px}
+  .nota .sum div{display:flex; justify-content:space-between; padding:2.5px 0; font-size:11.5px}
+  .nota .sum .tot{font-size:14px; font-weight:800; border-top:1px solid #94a3b8; margin-top:5px; padding-top:6px}
+  .nota .sum .sisa{color:var(--warn); font-weight:800}
+  .nota .ambil{margin-top:11px; background:#f1f5f9; border:1px dashed #94a3b8; border-radius:7px; padding:8px 10px; text-align:center}
+  .nota .ambil .k{font-size:9.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--mut); font-weight:700}
+  .nota .ambil .v{font-size:13px; font-weight:800; margin-top:1px}
+  .nota .cat{margin-top:8px; font-size:10.5px; color:var(--mut); font-style:italic}
+  .nota .foot{text-align:center; margin-top:11px; padding-top:9px; border-top:1px dashed #cbd5e1; color:var(--mut); font-size:10px; line-height:1.6}
+  .printbtn{width:100%; max-width:334px; margin:12px auto 0; display:block}
+  /* ---- DAFTAR ---- */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px}
+  @media(max-width:700px){ .stats{grid-template-columns:1fr 1fr} }
+  .stat{background:var(--soft); border:1px solid #cffafe; border-radius:10px; padding:11px 13px}
+  .stat .k{font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:#0e7490; font-weight:700}
+  .stat .v{font-size:17px; font-weight:800; margin-top:2px; letter-spacing:-.4px}
+  .tools{display:flex; gap:9px; margin-bottom:14px; flex-wrap:wrap; align-items:center}
+  .tools input{width:300px; max-width:100%}
+  .chips{display:flex; gap:6px; flex-wrap:wrap}
+  .chip{border:1px solid var(--line); background:#fff; color:var(--mut); font:inherit; font-size:12.5px; font-weight:600;
+    padding:7px 13px; border-radius:999px; cursor:pointer}
+  .chip.on{background:#0c1a2b; border-color:#0c1a2b; color:#fff}
+  .cards{display:grid; gap:10px}
+  .card{border:1px solid var(--line); border-radius:12px; padding:13px 14px; background:#fff; display:grid;
+    grid-template-columns:1fr auto; gap:12px; align-items:start}
+  .card:hover{border-color:#cbd5e1}
+  .card .top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:3px}
+  .card .nm{font-weight:700; font-size:14.5px}
+  .card .no{font-size:11px; color:var(--mut); font-variant-numeric:tabular-nums}
+  .card .det{font-size:12.5px; color:var(--mut); line-height:1.55}
+  .card .amt{font-weight:800; font-size:15px; letter-spacing:-.3px; text-align:right}
+  .card .acts{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap}
+  .pill{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:3px 9px; border-radius:999px}
+  .pill.proses{background:var(--amberbg); color:var(--amber)}
+  .pill.selesai{background:var(--greenbg); color:var(--green)}
+  .pill.diambil{background:var(--graybg); color:var(--gray)}
+  .pill.lunas{background:#dcfce7; color:#15803d}
+  .pill.belum{background:#fee2e2; color:#b91c1c}
+  .mini{border:1px solid var(--line); background:#fff; color:var(--ink); font:inherit; font-size:12px; font-weight:600;
+    padding:6px 12px; border-radius:7px; cursor:pointer}
+  .mini:hover{background:#f8fafc}
+  .mini.go{background:var(--greenbg); border-color:#a7f3d0; color:var(--green)}
+  .mini.wa{background:#dcfce7; border-color:#bbf7d0; color:#15803d}
+  .mini.rm{color:var(--warn); border-color:#fecaca; background:#fef2f2}
+  .empty{text-align:center; color:var(--mut); padding:40px 12px; font-size:13px}
+  .hidden{display:none !important}
+  .toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,18px); background:#047857; color:#fff;
+    padding:10px 18px; border-radius:999px; font-size:13px; font-weight:600; box-shadow:0 10px 28px rgba(12,26,43,.3);
+    opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:99}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .hint{font-size:11.5px; color:var(--mut); margin-top:6px; line-height:1.5}
+  .svc{display:grid; grid-template-columns:1fr 110px 78px 28px; gap:7px; align-items:center; margin-bottom:7px}
+  .editbar{display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff7ed;
+    border:1px solid #fed7aa; color:#9a3412; border-radius:10px; padding:9px 12px; margin-bottom:12px;
+    font-size:12.5px; font-weight:600}
+  .editbar b{font-variant-numeric:tabular-nums}
+  @media(max-width:620px){
+    .wrap{padding:12px}
+    .bar{padding:10px 14px}
+    .panel{padding:14px}
+    input,select,textarea{min-height:40px; font-size:16px}
+    .row{grid-template-columns:66px 1fr 1fr 32px;
+      grid-template-areas:"svc svc svc del" "qty harga sub sub";
+      padding:9px; border:1px solid var(--line); border-radius:11px; background:#fbfcfd; gap:7px}
+    .row .i-svc{grid-area:svc; min-width:0}
+    .row .i-qty{grid-area:qty}
+    .row .i-harga{grid-area:harga}
+    .row .sub{grid-area:sub; align-self:center}
+    .row .del{grid-area:del; width:32px; height:32px; font-size:18px}
+    .f3{grid-template-columns:1fr 1fr}
+    .f3 > div:last-child{grid-column:1/-1}
+    .tools input{width:100%}
+    .cards .card{grid-template-columns:1fr; gap:6px}
+    .card .amt{text-align:right}
+    .chk{flex-wrap:wrap}
+    .mini{padding:8px 13px; font-size:12.5px}
+    .svc{grid-template-columns:1fr 96px 74px 30px}
+  }
+  @media print{
+    @page{margin:8mm}
+    body{background:#fff}
+    body *{visibility:hidden}
+    #nota, #nota *{visibility:visible}
+    #nota{position:absolute; left:0; top:0; width:100%; max-width:none; border:0; border-radius:0; padding:0; font-size:12.5px}
+    .printbtn{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><span class="dot"></span> NotaLaundry <span class="by">by Fathur Rizqi</span></div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="baru">Cucian Baru</button>
+    <button class="tab" data-tab="daftar">Daftar Cucian</button>
+    <button class="tab" data-tab="set">Pengaturan</button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= CUCIAN BARU ================= -->
+  <section id="tab-baru" class="grid">
+    <div class="panel">
+      <div id="editBar" class="editbar hidden">
+        <span>Mode edit · <b id="editNo"></b></span>
+        <button class="mini" id="btnBatalEdit">Batal edit</button>
+      </div>
+      <h2>Pelanggan</h2>
+      <div class="f2">
+        <div><label>Nama pelanggan</label><input id="nm" placeholder="Bu Rina"></div>
+        <div><label>No. WhatsApp</label><input id="hp" placeholder="0812 3456 7890"></div>
+      </div>
+
+      <h2>Tanggal</h2>
+      <div class="f3">
+        <div><label>Masuk</label><input id="tglMasuk" type="date"></div>
+        <div><label>Estimasi selesai</label><input id="tglSelesai" type="date"></div>
+        <div><label>No. nota</label><input id="noNota" readonly></div>
+      </div>
+
+      <h2>Layanan</h2>
+      <div class="rows" id="rows"></div>
+      <button class="link" id="addRow">+ Tambah layanan</button>
+
+      <div class="chk">
+        <input type="checkbox" id="express">
+        <label for="express">Layanan Express (dikerjakan lebih cepat)</label>
+        <input class="pct" id="pct" inputmode="numeric" value="50" title="Persen tambahan">
+        <span style="font-size:12.5px;color:#155e75;font-weight:700">%</span>
+      </div>
+
+      <div class="totals">
+        <div class="f2">
+          <div><label>Diskon (Rp)</label><input id="diskon" inputmode="numeric" placeholder="0"></div>
+          <div><label>DP / dibayar di muka (Rp)</label><input id="dp" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="tline"><span>Subtotal</span><span id="sSub">Rp 0</span></div>
+        <div class="tline" id="rowExp"><span>Express</span><span id="sExp">Rp 0</span></div>
+        <div class="tline"><span>Diskon</span><span id="sDisk">Rp 0</span></div>
+        <div class="tline big"><span>Total</span><span id="sTotal">Rp 0</span></div>
+        <div class="tline"><span>Sisa bayar</span><span id="sSisa">Rp 0</span></div>
+      </div>
+
+      <h2>Catatan</h2>
+      <textarea id="catatan" placeholder="Contoh: ada noda tinta di kemeja, tolong dicek. / Pisahkan baju putih."></textarea>
+
+      <div class="actions">
+        <button class="ghost" id="btnContoh">Isi contoh</button>
+        <button class="primary" id="btnSimpan">Simpan &amp; Cetak Nota</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="nota" class="nota"></div>
+      <button class="ghost printbtn" id="btnPrint">Cetak / Simpan PDF</button>
+    </div>
+  </section>
+
+  <!-- ================= DAFTAR ================= -->
+  <section id="tab-daftar" class="panel hidden">
+    <div class="stats">
+      <div class="stat"><div class="k">Sedang diproses</div><div class="v" id="stProses">0</div></div>
+      <div class="stat"><div class="k">Siap diambil</div><div class="v" id="stSelesai">0</div></div>
+      <div class="stat"><div class="k">Nilai transaksi hari ini</div><div class="v" id="stOmzet">Rp 0</div></div>
+      <div class="stat"><div class="k">Total belum lunas</div><div class="v" id="stSisa">Rp 0</div></div>
+    </div>
+    <div class="tools">
+      <input id="cari" placeholder="Cari nama, no. HP, atau no. nota">
+      <div class="chips">
+        <button class="chip on" data-f="semua">Semua</button>
+        <button class="chip" data-f="proses">Diproses</button>
+        <button class="chip" data-f="selesai">Siap diambil</button>
+        <button class="chip" data-f="diambil">Sudah diambil</button>
+      </div>
+      <button class="ghost" id="btnCSV" style="margin-left:auto;padding:7px 13px;font-size:12.5px">Unduh CSV</button>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <!-- ================= PENGATURAN ================= -->
+  <section id="tab-set" class="panel hidden">
+    <h2>Data Laundry</h2>
+    <div class="f2">
+      <div><label>Nama laundry</label><input id="tNama" placeholder="Laundry Bersih Wangi"></div>
+      <div><label>No. telepon</label><input id="tTelp" placeholder="0812 3456 7890"></div>
+    </div>
+    <div style="margin-top:10px"><label>Alamat</label><input id="tAlamat" placeholder="Jl. Soekarno Hatta No. 12, Malang"></div>
+    <div class="f2" style="margin-top:10px">
+      <div><label>Jam buka</label><input id="tJam" placeholder="Setiap hari 07.00 – 21.00"></div>
+      <div><label>Lama proses normal (hari)</label><input id="tDurasi" type="number" min="1" max="14" value="2"></div>
+    </div>
+
+    <h2 style="margin-top:22px">Daftar layanan &amp; harga</h2>
+    <div class="hint" style="margin-bottom:9px">Ini yang muncul di pilihan layanan. Harga di sini jadi harga default — masih bisa diubah per transaksi.</div>
+    <div id="svcList"></div>
+    <button class="link" id="addSvc">+ Tambah layanan</button>
+
+    <div class="actions">
+      <button class="primary" id="btnSimpanSet">Simpan pengaturan</button>
+    </div>
+
+    <h2 style="margin-top:26px">Cadangan data</h2>
+    <div class="hint" style="margin-bottom:9px">Semua data (pengaturan + daftar cucian) tersimpan di browser perangkat ini. Unduh cadangan rutin supaya tidak hilang kalau browser dibersihkan atau ganti HP.</div>
+    <div class="actions" style="margin-top:0">
+      <button class="ghost" id="btnBackup">Unduh cadangan (.json)</button>
+      <button class="ghost" id="btnRestore">Pulihkan dari cadangan</button>
+      <input type="file" id="fileRestore" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="hint" id="infoData" style="margin-top:10px"></div>
+    <div class="hint" style="margin-top:22px;border-top:1px solid var(--line);padding-top:12px">NotaLaundry v1.0 · dibuat oleh Fathur Rizqi · satu file, jalan tanpa internet</div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (s,r=document)=>r.querySelector(s);
+  const rupiah = n => "Rp " + (Math.round(Number(n)||0)).toLocaleString("id-ID");
+  const angka = s => { const v = parseInt(String(s).replace(/[^\d]/g,""),10); return isNaN(v)?0:v; };
+  const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const tglID = iso => { if(!iso) return "-"; const d=new Date(iso+"T00:00:00"); return d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear(); };
+  const tglFull = iso => { if(!iso) return "-"; const d=new Date(iso+"T00:00:00"); return HARI[d.getDay()]+", "+d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear(); };
+  const todayISO = () => { const d=new Date(); const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
+  const addDays = (iso,n) => { const d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); const p=x=>String(x).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
+  const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const LS = { get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+               set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+
+  const SVC_DEFAULT = [
+    {nama:"Cuci Kering", harga:7000, satuan:"kg"},
+    {nama:"Cuci Setrika", harga:9000, satuan:"kg"},
+    {nama:"Setrika Saja", harga:6000, satuan:"kg"},
+    {nama:"Kemeja / Kaos", harga:8000, satuan:"pcs"},
+    {nama:"Bed Cover", harga:25000, satuan:"pcs"},
+    {nama:"Cuci Sepatu", harga:20000, satuan:"pcs"}
+  ];
+  let toko = LS.get("ld_toko", {nama:"", alamat:"", telp:"", jam:"", durasi:2});
+  let svc  = LS.get("ld_svc", SVC_DEFAULT.slice());
+  let trx  = LS.get("ld_trx", []);
+  let filter = "semua", q = "";
+  let editId = null;
+
+  /* ---------------- TOKO / PENGATURAN ---------------- */
+  $("#tNama").value   = toko.nama||"";
+  $("#tAlamat").value = toko.alamat||"";
+  $("#tTelp").value   = toko.telp||"";
+  $("#tJam").value    = toko.jam||"";
+  $("#tDurasi").value = toko.durasi||2;
+
+  function renderSvc(){
+    const w = $("#svcList"); w.innerHTML = "";
+    svc.forEach((s,i)=>{
+      const d = document.createElement("div");
+      d.className = "svc";
+      d.innerHTML = '<input class="s-nama" placeholder="Nama layanan">'+
+                    '<input class="s-harga" inputmode="numeric" placeholder="0">'+
+                    '<select class="s-sat"><option value="kg">per kg</option><option value="pcs">per pcs</option></select>'+
+                    '<button class="del" title="Hapus">&times;</button>';
+      d.querySelector(".s-nama").value = s.nama;
+      d.querySelector(".s-harga").value = s.harga ? s.harga.toLocaleString("id-ID") : "";
+      d.querySelector(".s-sat").value = s.satuan;
+      d.querySelector(".s-harga").addEventListener("input", e=>{
+        const v = angka(e.target.value); e.target.value = v ? v.toLocaleString("id-ID") : "";
+      });
+      d.querySelector(".del").addEventListener("click", ()=>{ if(svc.length<=1) return; svc.splice(i,1); renderSvc(); });
+      w.appendChild(d);
+    });
+  }
+  renderSvc();
+  $("#addSvc").addEventListener("click", ()=>{ svc.push({nama:"Layanan baru", harga:0, satuan:"kg"}); renderSvc(); });
+
+  $("#btnSimpanSet").addEventListener("click", ()=>{
+    toko = { nama:$("#tNama").value.trim(), alamat:$("#tAlamat").value.trim(), telp:$("#tTelp").value.trim(),
+             jam:$("#tJam").value.trim(), durasi:Math.max(1, angka($("#tDurasi").value)||2) };
+    svc = [...$("#svcList").children].map(d=>({
+      nama: d.querySelector(".s-nama").value.trim() || "Layanan",
+      harga: angka(d.querySelector(".s-harga").value),
+      satuan: d.querySelector(".s-sat").value
+    }));
+    LS.set("ld_toko", toko); LS.set("ld_svc", svc);
+    renderAllRows(); renderNota(); toast("Pengaturan tersimpan");
+    infoData();
+  });
+
+  /* ---------------- CADANGAN DATA ---------------- */
+  function infoData(){
+    const el = $("#infoData"); if(!el) return;
+    el.textContent = trx.length
+      ? ("Tersimpan di perangkat ini: "+trx.length+" transaksi · "+svc.length+" layanan")
+      : "Belum ada transaksi tersimpan.";
+  }
+  $("#btnBackup").addEventListener("click", ()=>{
+    const data = {app:"NotaLaundry", v:1, dibuat:new Date().toISOString(), toko, svc, trx};
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cadangan-notalaundry-"+todayISO()+".json";
+    a.click(); URL.revokeObjectURL(a.href);
+    toast("Cadangan diunduh");
+  });
+  $("#btnRestore").addEventListener("click", ()=>$("#fileRestore").click());
+  $("#fileRestore").addEventListener("change", e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      try{
+        const d = JSON.parse(r.result);
+        if(!d || d.app!=="NotaLaundry" || !Array.isArray(d.trx)) throw new Error("format");
+        if(!confirm("Ganti semua data sekarang dengan isi cadangan ("+d.trx.length+" transaksi)?")) return;
+        trx = d.trx;
+        if(d.toko) toko = d.toko;
+        if(Array.isArray(d.svc) && d.svc.length) svc = d.svc;
+        LS.set("ld_trx",trx); LS.set("ld_toko",toko); LS.set("ld_svc",svc);
+        $("#tNama").value=toko.nama||""; $("#tAlamat").value=toko.alamat||"";
+        $("#tTelp").value=toko.telp||""; $("#tJam").value=toko.jam||"";
+        $("#tDurasi").value=toko.durasi||2;
+        renderSvc(); renderAllRows(); setNoNota(); recalc(); renderCards(); infoData();
+        toast("Data dipulihkan · "+trx.length+" transaksi");
+      }catch(err){ toast("File cadangan tidak dikenali"); }
+      e.target.value = "";
+    };
+    r.readAsText(f);
+  });
+
+  /* ---------------- TANGGAL & NOMOR ---------------- */
+  $("#tglMasuk").value = todayISO();
+  $("#tglSelesai").value = addDays(todayISO(), toko.durasi||2);
+  $("#tglMasuk").addEventListener("change", ()=>{ setNoNota(); renderNota(); });
+  $("#tglSelesai").addEventListener("change", renderNota);
+
+  function setNoNota(){
+    if(editId) return;
+    const tgl = $("#tglMasuk").value || todayISO();
+    const key = tgl.replace(/-/g,"").slice(2);
+    const n = trx.filter(t=>t.tglMasuk===tgl).length + 1;
+    $("#noNota").value = "LD-"+key+"-"+String(n).padStart(3,"0");
+  }
+
+  /* ---------------- BARIS LAYANAN ---------------- */
+  const rowsEl = $("#rows");
+  function opsiSvc(){
+    return svc.map((s,i)=>'<option value="'+i+'">'+esc(s.nama)+'</option>').join("");
+  }
+  function addRow(data){
+    data = data || {idx:0, qty:1, harga:null};
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = '<select class="i-svc">'+opsiSvc()+'</select>'+
+                    '<input class="i-qty" type="number" min="1" step="0.1" value="1">'+
+                    '<input class="i-harga" inputmode="numeric" placeholder="0">'+
+                    '<span class="sub">Rp 0</span>'+
+                    '<button class="del" title="Hapus">&times;</button>';
+    const sel = row.querySelector(".i-svc");
+    sel.value = String(Math.min(data.idx||0, svc.length-1));
+    row.querySelector(".i-qty").value = data.qty || 1;
+    const h = (data.harga==null) ? (svc[sel.value]?svc[sel.value].harga:0) : data.harga;
+    row.querySelector(".i-harga").value = h ? h.toLocaleString("id-ID") : "";
+
+    sel.addEventListener("change", ()=>{
+      const s = svc[sel.value]; if(s) row.querySelector(".i-harga").value = s.harga ? s.harga.toLocaleString("id-ID") : "";
+      recalc();
+    });
+    row.querySelector(".i-harga").addEventListener("input", e=>{
+      const v = angka(e.target.value); e.target.value = v ? v.toLocaleString("id-ID") : ""; recalc();
+    });
+    row.querySelectorAll("input").forEach(i=>i.addEventListener("input", recalc));
+    row.querySelector(".del").addEventListener("click", ()=>{
+      row.remove(); if(!rowsEl.children.length) addRow(); recalc();
+    });
+    rowsEl.appendChild(row);
+    recalc();
+  }
+  function renderAllRows(){ rowsEl.innerHTML=""; addRow(); }
+  $("#addRow").addEventListener("click", ()=>{ addRow(); });
+
+  function bacaItems(){
+    return [...rowsEl.children].map(r=>{
+      const i = Number(r.querySelector(".i-svc").value);
+      const s = svc[i] || {nama:"-", satuan:"kg"};
+      return { nama:s.nama, satuan:s.satuan, qty:Number(r.querySelector(".i-qty").value)||0, harga:angka(r.querySelector(".i-harga").value) };
+    }).filter(x=>x.qty>0 && x.harga>0);
+  }
+
+  /* ---------------- HITUNG ---------------- */
+  function hitung(){
+    let sub = 0;
+    [...rowsEl.children].forEach(r=>{
+      const qty = Number(r.querySelector(".i-qty").value)||0;
+      const h = angka(r.querySelector(".i-harga").value);
+      const s = Math.round(qty*h); sub += s;
+      r.querySelector(".sub").textContent = rupiah(s);
+    });
+    const exp = $("#express").checked;
+    const pct = Math.max(0, angka($("#pct").value));
+    const expVal = exp ? Math.round(sub*pct/100) : 0;
+    let disk = angka($("#diskon").value); if(disk>sub+expVal) disk = sub+expVal;
+    const total = sub + expVal - disk;
+    const dp = Math.min(angka($("#dp").value), total);
+    return {sub, expVal, disk, total, dp, sisa: total-dp, pct};
+  }
+  function recalc(){
+    const h = hitung();
+    $("#sSub").textContent = rupiah(h.sub);
+    $("#rowExp").classList.toggle("hidden", !$("#express").checked);
+    $("#sExp").textContent = rupiah(h.expVal);
+    $("#sDisk").textContent = rupiah(h.disk);
+    $("#sTotal").textContent = rupiah(h.total);
+    $("#sSisa").textContent = rupiah(h.sisa);
+    renderNota();
+  }
+  $("#express").addEventListener("change", ()=>{
+    if($("#express").checked){
+      const d = Math.max(1, (toko.durasi||2) - 1);
+      $("#tglSelesai").value = addDays($("#tglMasuk").value||todayISO(), d);
+    } else {
+      $("#tglSelesai").value = addDays($("#tglMasuk").value||todayISO(), toko.durasi||2);
+    }
+    recalc();
+  });
+  $("#pct").addEventListener("input", recalc);
+  ["diskon","dp"].forEach(id=>{
+    $("#"+id).addEventListener("input", e=>{
+      const v = angka(e.target.value); e.target.value = v ? v.toLocaleString("id-ID") : ""; recalc();
+    });
+  });
+  ["nm","hp","catatan"].forEach(id=>$("#"+id).addEventListener("input", renderNota));
+
+  /* ---------------- NOTA ---------------- */
+  function renderNota(){
+    const h = hitung();
+    const items = bacaItems();
+    const nama = toko.nama || "Nama Laundry Anda";
+    let x = '<div class="toko"><b>'+esc(nama)+'</b><small>'+
+            esc(toko.alamat||"Alamat laundry")+(toko.telp?'<br>'+esc(toko.telp):'')+
+            (toko.jam?'<br>'+esc(toko.jam):'')+'</small></div>';
+    x += '<div class="meta"><span>'+esc($("#noNota").value||"")+'</span><span>'+tglID($("#tglMasuk").value)+'</span></div>';
+    const nm = $("#nm").value.trim(), hp = $("#hp").value.trim();
+    x += '<div class="pel"><b>'+esc(nm||"Pelanggan")+'</b>'+(hp?'<small>'+esc(hp)+'</small>':'')+'</div>';
+
+    x += '<table><thead><tr><th>Layanan</th><th>Qty</th><th>Jumlah</th></tr></thead><tbody>';
+    if(!items.length){
+      x += '<tr><td colspan="3" style="color:#b6bcc7;padding:10px 0">Belum ada layanan</td></tr>';
+    } else {
+      items.forEach(i=>{
+        x += '<tr><td><span class="nm">'+esc(i.nama)+'</span><br><span class="q">'+rupiah(i.harga)+' / '+i.satuan+'</span></td>'+
+             '<td>'+i.qty+' '+i.satuan+'</td><td>'+rupiah(Math.round(i.qty*i.harga))+'</td></tr>';
+      });
+    }
+    x += '</tbody></table>';
+
+    x += '<div class="sum">';
+    x += '<div><span>Subtotal</span><span>'+rupiah(h.sub)+'</span></div>';
+    if(h.expVal>0) x += '<div><span>Express +'+h.pct+'%</span><span>'+rupiah(h.expVal)+'</span></div>';
+    if(h.disk>0) x += '<div><span>Diskon</span><span>-'+rupiah(h.disk)+'</span></div>';
+    x += '<div class="tot"><span>TOTAL</span><span>'+rupiah(h.total)+'</span></div>';
+    if(h.dp>0){
+      x += '<div><span>DP</span><span>'+rupiah(h.dp)+'</span></div>';
+      x += '<div class="sisa"><span>SISA BAYAR</span><span>'+rupiah(h.sisa)+'</span></div>';
+    }
+    x += '</div>';
+
+    x += '<div class="ambil"><div class="k">Estimasi selesai</div><div class="v">'+tglFull($("#tglSelesai").value)+'</div></div>';
+
+    const cat = $("#catatan").value.trim();
+    if(cat) x += '<div class="cat">Catatan: '+esc(cat)+'</div>';
+
+    x += '<div class="foot">Simpan nota ini sebagai bukti pengambilan<br>Barang tidak diambil &gt;30 hari di luar tanggung jawab kami</div>';
+    $("#nota").innerHTML = x;
+  }
+
+  /* ---------------- SIMPAN ---------------- */
+  function isiForm(from){
+    $("#nm").value = from.nama||""; $("#hp").value = from.hp||"";
+    $("#tglMasuk").value = from.tglMasuk||todayISO();
+    $("#tglSelesai").value = from.tglSelesai||todayISO();
+    $("#catatan").value = from.catatan||"";
+    $("#diskon").value = from.disk ? from.disk.toLocaleString("id-ID") : "";
+    $("#dp").value = from.dp ? from.dp.toLocaleString("id-ID") : "";
+    $("#express").checked = (from.expVal||0)>0;
+    $("#pct").value = from.pct || 50;
+  }
+  function resetForm(){
+    rowsEl.innerHTML=""; addRow();
+    $("#nm").value=""; $("#hp").value=""; $("#catatan").value="";
+    $("#diskon").value=""; $("#dp").value=""; $("#express").checked=false; $("#pct").value="50";
+    $("#tglMasuk").value = todayISO();
+    $("#tglSelesai").value = addDays(todayISO(), toko.durasi||2);
+    editId = null; tampilEdit(false);
+    setNoNota(); recalc();
+  }
+  function tampilEdit(show, no){
+    $("#editBar").classList.toggle("hidden", !show);
+    if(show) $("#editNo").textContent = no||"";
+  }
+  function mulaiEdit(id){
+    const t = trx.find(x=>x.id===id); if(!t) return;
+    editId = id;
+    isiForm(t);
+    $("#noNota").value = t.no;
+    rowsEl.innerHTML = "";
+    t.items.forEach(i=>{
+      let idx = svc.findIndex(s=>s.nama===i.nama && s.satuan===i.satuan);
+      if(idx<0) idx = 0;
+      addRow({idx, qty:i.qty, harga:i.harga});
+    });
+    tampilEdit(true, t.no);
+    recalc();
+    pilihTab("baru");
+    window.scrollTo(0,0);
+    toast("Mengedit nota "+t.no);
+  }
+  $("#btnBatalEdit").addEventListener("click", ()=>{ resetForm(); toast("Edit dibatalkan"); });
+
+  $("#btnSimpan").addEventListener("click", ()=>{
+    const items = bacaItems();
+    if(!items.length){ toast("Isi minimal satu layanan dulu"); return; }
+    if(!$("#nm").value.trim()){ toast("Nama pelanggan masih kosong"); $("#nm").focus(); return; }
+    const h = hitung();
+
+    if(editId){
+      const t = trx.find(x=>x.id===editId);
+      if(!t){ resetForm(); toast("Data yang diedit sudah tidak ada"); return; }
+      Object.assign(t, {
+        tglMasuk: $("#tglMasuk").value,
+        tglSelesai: $("#tglSelesai").value,
+        nama: $("#nm").value.trim(),
+        hp: $("#hp").value.trim(),
+        items, sub:h.sub, expVal:h.expVal, pct:h.pct, disk:h.disk, total:h.total, dp:h.dp, sisa:h.sisa,
+        catatan: $("#catatan").value.trim()
+      });
+      LS.set("ld_trx", trx);
+      const no = t.no;
+      renderCards(); infoData();
+      resetForm();
+      pilihTab("daftar");
+      toast("Perubahan tersimpan · "+no);
+      return;
+    }
+
+    const rec = {
+      id: Date.now(),
+      no: $("#noNota").value,
+      tglMasuk: $("#tglMasuk").value,
+      tglSelesai: $("#tglSelesai").value,
+      nama: $("#nm").value.trim(),
+      hp: $("#hp").value.trim(),
+      items, sub:h.sub, expVal:h.expVal, pct:h.pct, disk:h.disk, total:h.total, dp:h.dp, sisa:h.sisa,
+      catatan: $("#catatan").value.trim(),
+      status: "proses",
+      dibuat: Date.now()
+    };
+    trx.push(rec); LS.set("ld_trx", trx);
+    renderCards(); infoData();
+    window.print();
+    const no = rec.no;
+    resetForm();
+    toast("Tersimpan · "+no);
+  });
+  $("#btnPrint").addEventListener("click", ()=>window.print());
+
+  $("#btnContoh").addEventListener("click", ()=>{
+    if(!toko.nama){ $("#tNama").value="Laundry Bersih Wangi"; }
+    if(!toko.alamat){ $("#tAlamat").value="Jl. Soekarno Hatta No. 12, Malang"; }
+    if(!toko.telp){ $("#tTelp").value="0812 3456 7890"; }
+    if(!toko.jam){ $("#tJam").value="Setiap hari 07.00 – 21.00"; }
+    toko = {nama:$("#tNama").value, alamat:$("#tAlamat").value, telp:$("#tTelp").value, jam:$("#tJam").value, durasi:angka($("#tDurasi").value)||2};
+    LS.set("ld_toko", toko);
+    $("#nm").value = "Bu Rina";
+    $("#hp").value = "081234567890";
+    rowsEl.innerHTML = "";
+    addRow({idx:1, qty:4, harga:9000});
+    addRow({idx:4, qty:1, harga:25000});
+    $("#catatan").value = "Ada noda tinta di kemeja putih, tolong dicek dulu.";
+    recalc();
+  });
+
+  /* ---------------- DAFTAR ---------------- */
+  function renderCards(){
+    const today = todayISO();
+    const p = trx.filter(t=>t.status==="proses").length;
+    const s = trx.filter(t=>t.status==="selesai").length;
+    $("#stProses").textContent = p;
+    $("#stSelesai").textContent = s;
+    $("#stOmzet").textContent = rupiah(trx.filter(t=>t.tglMasuk===today).reduce((a,t)=>a+t.total,0));
+    $("#stSisa").textContent = rupiah(trx.filter(t=>t.sisa>0).reduce((a,t)=>a+t.sisa,0));
+
+    const key = q.toLowerCase();
+    let list = trx.filter(t=>{
+      const okF = filter==="semua" || t.status===filter;
+      const okQ = !key || t.nama.toLowerCase().includes(key) || (t.hp||"").includes(key) || t.no.toLowerCase().includes(key);
+      return okF && okQ;
+    }).sort((a,b)=>{
+      const ord = {proses:0, selesai:1, diambil:2};
+      return (ord[a.status]-ord[b.status]) || (b.dibuat-a.dibuat);
+    });
+
+    const wrap = $("#cards");
+    if(!list.length){
+      wrap.innerHTML = '<div class="empty">'+(trx.length? "Tidak ada cucian yang cocok dengan pencarian." : "Belum ada cucian tercatat.<br>Mulai dari tab <b>Cucian Baru</b>.")+'</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(t=>{
+      const lbl = {proses:"Diproses", selesai:"Siap diambil", diambil:"Sudah diambil"}[t.status];
+      const det = t.items.map(i=>i.nama+" "+i.qty+" "+i.satuan).join(" · ");
+      const acts = [];
+      if(t.status==="proses") acts.push('<button class="mini go" data-a="selesai" data-id="'+t.id+'">Tandai selesai</button>');
+      if(t.status==="selesai"){
+        acts.push('<button class="mini wa" data-a="wa" data-id="'+t.id+'">Kirim WA</button>');
+        acts.push('<button class="mini go" data-a="diambil" data-id="'+t.id+'">Sudah diambil</button>');
+      }
+      if(t.sisa>0) acts.push('<button class="mini go" data-a="lunas" data-id="'+t.id+'">Tandai lunas</button>');
+      acts.push('<button class="mini" data-a="edit" data-id="'+t.id+'">Edit</button>');
+      acts.push('<button class="mini" data-a="cetak" data-id="'+t.id+'">Cetak ulang</button>');
+      acts.push('<button class="mini rm" data-a="hapus" data-id="'+t.id+'">Hapus</button>');
+      const bayar = t.sisa>0
+        ? '<span class="pill belum">Belum lunas · sisa '+rupiah(t.sisa)+'</span>'
+        : '<span class="pill lunas">Lunas</span>';
+      return '<div class="card"><div>'+
+        '<div class="top"><span class="nm">'+esc(t.nama)+'</span><span class="pill '+t.status+'">'+lbl+'</span>'+bayar+'<span class="no">'+esc(t.no)+'</span></div>'+
+        '<div class="det">'+esc(det)+'<br>Masuk '+tglID(t.tglMasuk)+' · Estimasi '+tglID(t.tglSelesai)+(t.hp?' · '+esc(t.hp):'')+'</div>'+
+        '<div class="acts">'+acts.join("")+'</div>'+
+      '</div><div class="amt">'+rupiah(t.total)+'</div></div>';
+    }).join("");
+
+    wrap.querySelectorAll("[data-a]").forEach(b=>{
+      b.addEventListener("click", ()=>aksi(b.dataset.a, Number(b.dataset.id)));
+    });
+  }
+
+  function aksi(a, id){
+    const t = trx.find(x=>x.id===id); if(!t) return;
+    if(a==="selesai"){ t.status="selesai"; LS.set("ld_trx",trx); renderCards(); toast(t.nama+" · siap diambil"); }
+    if(a==="diambil"){ t.status="diambil"; LS.set("ld_trx",trx); renderCards(); toast(t.nama+" · sudah diambil"); }
+    if(a==="lunas"){ t.dp=t.total; t.sisa=0; LS.set("ld_trx",trx); renderCards(); toast(t.nama+" · lunas"); }
+    if(a==="hapus"){ if(!confirm("Hapus catatan cucian "+t.nama+"?")) return; trx = trx.filter(x=>x.id!==id); LS.set("ld_trx",trx); renderCards(); setNoNota(); }
+    if(a==="edit"){ mulaiEdit(id); return; }
+    if(a==="wa"){ kirimWA(t); }
+    if(a==="cetak"){ cetakUlang(t); }
+  }
+
+  function normHP(hp){
+    let d = String(hp||"").replace(/[^\d]/g,"");
+    if(!d) return "";
+    if(d.startsWith("0")) d = "62"+d.slice(1);
+    else if(d.startsWith("8")) d = "62"+d;
+    return d;
+  }
+  function kirimWA(t){
+    const hp = normHP(t.hp);
+    if(!hp){ toast("Nomor HP pelanggan belum diisi"); return; }
+    const tokoNama = toko.nama || "Laundry kami";
+    const msg = "Halo "+t.nama+", cucian Anda di "+tokoNama+" sudah SELESAI dan siap diambil.\n\n"+
+      "No. Nota: "+t.no+"\n"+
+      "Rincian: "+t.items.map(i=>i.nama+" "+i.qty+" "+i.satuan).join(", ")+"\n"+
+      "Total: "+rupiah(t.total)+(t.sisa>0?"\nSisa bayar: "+rupiah(t.sisa):" (Lunas)")+"\n\n"+
+      "Silakan diambil"+(toko.jam?" pada jam operasional ("+toko.jam+")":"")+". Terima kasih!";
+    window.open("https://wa.me/"+hp+"?text="+encodeURIComponent(msg), "_blank");
+  }
+  function cetakUlang(t){
+    // tampilkan nota transaksi lama, lalu cetak
+    const h = {sub:t.sub, expVal:t.expVal, disk:t.disk, total:t.total, dp:t.dp, sisa:t.sisa, pct:t.pct};
+    let x = '<div class="toko"><b>'+esc(toko.nama||"Nama Laundry Anda")+'</b><small>'+
+            esc(toko.alamat||"Alamat laundry")+(toko.telp?'<br>'+esc(toko.telp):'')+
+            (toko.jam?'<br>'+esc(toko.jam):'')+'</small></div>';
+    x += '<div class="meta"><span>'+esc(t.no)+'</span><span>'+tglID(t.tglMasuk)+'</span></div>';
+    x += '<div class="pel"><b>'+esc(t.nama)+'</b>'+(t.hp?'<small>'+esc(t.hp)+'</small>':'')+'</div>';
+    x += '<table><thead><tr><th>Layanan</th><th>Qty</th><th>Jumlah</th></tr></thead><tbody>';
+    t.items.forEach(i=>{
+      x += '<tr><td><span class="nm">'+esc(i.nama)+'</span><br><span class="q">'+rupiah(i.harga)+' / '+i.satuan+'</span></td>'+
+           '<td>'+i.qty+' '+i.satuan+'</td><td>'+rupiah(Math.round(i.qty*i.harga))+'</td></tr>';
+    });
+    x += '</tbody></table><div class="sum">';
+    x += '<div><span>Subtotal</span><span>'+rupiah(h.sub)+'</span></div>';
+    if(h.expVal>0) x += '<div><span>Express +'+h.pct+'%</span><span>'+rupiah(h.expVal)+'</span></div>';
+    if(h.disk>0) x += '<div><span>Diskon</span><span>-'+rupiah(h.disk)+'</span></div>';
+    x += '<div class="tot"><span>TOTAL</span><span>'+rupiah(h.total)+'</span></div>';
+    if(h.dp>0){ x += '<div><span>DP</span><span>'+rupiah(h.dp)+'</span></div>';
+                x += '<div class="sisa"><span>SISA BAYAR</span><span>'+rupiah(h.sisa)+'</span></div>'; }
+    x += '</div><div class="ambil"><div class="k">Estimasi selesai</div><div class="v">'+tglFull(t.tglSelesai)+'</div></div>';
+    if(t.catatan) x += '<div class="cat">Catatan: '+esc(t.catatan)+'</div>';
+    x += '<div class="foot">Simpan nota ini sebagai bukti pengambilan</div>';
+    $("#nota").innerHTML = x;
+    setTimeout(()=>{ window.print(); setTimeout(()=>{ renderNota(); }, 400); }, 60);
+  }
+
+  $("#cari").addEventListener("input", e=>{ q = e.target.value.trim(); renderCards(); });
+  document.querySelectorAll(".chip").forEach(c=>{
+    c.addEventListener("click", ()=>{
+      document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+      c.classList.add("on"); filter = c.dataset.f; renderCards();
+    });
+  });
+
+  $("#btnCSV").addEventListener("click", ()=>{
+    if(!trx.length){ toast("Belum ada data untuk diunduh"); return; }
+    const rows = [["No Nota","Masuk","Estimasi Selesai","Pelanggan","HP","Layanan","Total","DP","Sisa","Status"]];
+    trx.forEach(t=>rows.push([t.no,t.tglMasuk,t.tglSelesai,t.nama,t.hp,
+      t.items.map(i=>i.nama+" "+i.qty+i.satuan).join("; "), t.total, t.dp, t.sisa, t.status]));
+    const csv = rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8;"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "data-laundry-"+todayISO()+".csv"; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  /* ---------------- TABS ---------------- */
+  function pilihTab(t){
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active", x.dataset.tab===t));
+    $("#tab-baru").classList.toggle("hidden", t!=="baru");
+    $("#tab-daftar").classList.toggle("hidden", t!=="daftar");
+    $("#tab-set").classList.toggle("hidden", t!=="set");
+    if(t==="daftar") renderCards();
+    if(t==="set") infoData();
+  }
+  document.querySelectorAll(".tab").forEach(b=>{
+    b.addEventListener("click", ()=>pilihTab(b.dataset.tab));
+  });
+
+  function toast(msg){
+    let t = document.querySelector(".toast");
+    if(!t){ t = document.createElement("div"); t.className="toast"; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 2300);
+  }
+
+  /* ---------------- INIT ---------------- */
+  addRow(); setNoNota(); recalc(); renderCards(); infoData();
+})();
+</script>
+</body>
+</html>
