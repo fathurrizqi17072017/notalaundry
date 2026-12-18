@@ -35,8 +35,13 @@ Aplikasi ini menyelesaikan tiga hal itu dalam satu file yang bisa dikirim lewat 
 | **Export CSV** | Buka di Excel / Google Sheets |
 | **Cadangan & pulihkan** | Unduh `.json`, pulihkan di perangkat lain |
 | **Pengaturan layanan** | Nama layanan, harga, satuan (kg/pcs) bisa diubah pemilik sendiri |
+| **Mode gelap** | Toggle di header, tersimpan di perangkat; nota tetap putih (kertas) |
+| **Animasi halus** | Indikator tab geser, total count-up, kartu masuk & kedip saat status berubah |
+| **Pintasan** | `Ctrl/Cmd + Enter` simpan, `Esc` batal edit; fokus keyboard diberi ring |
 
 ![Tampilan Daftar Cucian — papan status dan aksi per kartu](screenshot-daftar.png)
+
+![Mode gelap NotaLaundry](screenshot-gelap.png)
 
 ## Cara pakai
 
@@ -50,10 +55,12 @@ Panduan untuk pemilik laundry (bahasa non-teknis) ada di file `PANDUAN-PEMBELI.m
 ## Keputusan teknis
 
 - **Satu file, tanpa dependensi, tanpa build step.** Pemilik laundry tidak akan menjalankan `npm install`. Semua HTML + CSS + JS dalam satu file.
-- **Tanpa framework.** Ini urusan form, tabel, dan state lokal — vanilla JS cukup, dan ukurannya jadi ~43 KB.
+- **Tanpa framework.** Ini urusan form, tabel, dan state lokal — vanilla JS cukup, dan ukurannya jadi ~59 KB untuk seluruh aplikasi.
+- **Progressive enhancement.** Animasi & tema datang dari satu `<script>`/CSS tambahan yang tidak menyentuh logika inti; kalau JS-nya dimatikan, form dan nota tetap jalan. Semua animasi tunduk pada `prefers-reduced-motion`.
 - **Data di `localStorage`** dengan kunci ber-namespace (`ld_toko`, `ld_svc`, `ld_trx`), dibungkus `try/catch`. Karena data hanya ada di perangkat pengguna, aplikasi wajib punya **cadangan/pulihkan** — dan itu fitur, bukan pelengkap.
 - **Print hanya notanya.** `body * { visibility: hidden }` lalu `#nota, #nota * { visibility: visible }` + `position: absolute` — tidak memakai `display: none` karena merusak layout cetak.
 - **Mobile-first untuk layar sempit.** Baris layanan yang tadinya 5 kolom di 390px bikin `<select>` menyusut jadi ikon panah doang (nama layanan hilang). Diperbaiki dengan CSS Grid areas: baris 1 = dropdown selebar penuh + tombol hapus, baris 2 = qty | harga | subtotal. Input juga dipaksa `font-size: 16px` supaya iOS tidak auto-zoom saat mengetik.
+- **Target sentuh di mobile ≥ 36–40 px** dan `font-size: 16px` di input — plus header dua baris: tab dapat satu baris penuh, tombol tema di kanan.
 - **Status pengerjaan ≠ status pembayaran.** Cucian bisa "sudah diambil" tapi "belum lunas" — dua badge terpisah, dan statistik piutang dihitung dari semua baris yang `sisa > 0`.
 
 ## Batasan
