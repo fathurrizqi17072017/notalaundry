@@ -55,6 +55,7 @@ Panduan untuk pemilik laundry (bahasa non-teknis) ada di file `PANDUAN-PEMBELI.m
 ## Keputusan teknis
 
 - **Satu file, tanpa dependensi, tanpa build step.** Pemilik laundry tidak akan menjalankan `npm install`. Semua HTML + CSS + JS dalam satu file.
+- **"Kok di GitHub bahasanya cuma HTML?"** GitHub (Linguist) menghitung byte per file berdasarkan ekstensi. Karena `<style>` dan `<script>` ada di dalam `index.html`, semuanya dihitung sebagai HTML — bukan berarti CSS/JS-nya kosong. Memecahnya jadi `style.css` + `app.js` akan mempercantik grafik bahasa tapi menghilangkan inti produknya: satu file yang bisa dikirim lewat WhatsApp.
 - **Tanpa framework.** Ini urusan form, tabel, dan state lokal — vanilla JS cukup, dan ukurannya jadi ~59 KB untuk seluruh aplikasi.
 - **Progressive enhancement.** Animasi & tema datang dari satu `<script>`/CSS tambahan yang tidak menyentuh logika inti; kalau JS-nya dimatikan, form dan nota tetap jalan. Semua animasi tunduk pada `prefers-reduced-motion`.
 - **Data di `localStorage`** dengan kunci ber-namespace (`ld_toko`, `ld_svc`, `ld_trx`), dibungkus `try/catch`. Karena data hanya ada di perangkat pengguna, aplikasi wajib punya **cadangan/pulihkan** — dan itu fitur, bukan pelengkap.
